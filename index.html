@@ -1,1 +1,1458 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LOCK IN — Life OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+:root {
+  --bg: #FDFCFA;
+  --sidebar-bg: #F5F0E8;
+  --card-bg: #F5F0E8;
+  --hover: #EDE8DF;
+  --divider: #E8E2D9;
+  --text: #2C2C2C;
+  --muted: #8C8C8C;
+  --accent: #A8BCC8;
+  --accent-hover: #94adb9;
+  --taupe: #C4B8A8;
+  --white: #FFFFFF;
+  --border: 1px solid #E8E2D9;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --transition: 0.18s ease;
+  --red-soft: #E8A09A;
+  --red-bg: #FDF0EF;
+  --green-soft: #A8C8B0;
+  --yellow-soft: #D4C898;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font-body); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 99px; }
+
+/* ─── LAYOUT ─── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+#sidebar { width: 220px; min-width: 220px; background: var(--sidebar-bg); border-right: var(--border); display: flex; flex-direction: column; transition: width var(--transition); overflow: hidden; }
+#sidebar.collapsed { width: 60px; min-width: 60px; }
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#topbar { height: 56px; border-bottom: var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; background: var(--white); flex-shrink: 0; }
+#content { flex: 1; overflow-y: auto; padding: 32px; }
+
+/* ─── SIDEBAR ─── */
+.sidebar-header { padding: 20px 16px 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.sidebar-logo { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: 0.04em; color: var(--text); white-space: nowrap; overflow: hidden; }
+.sidebar-logo span { color: var(--accent); }
+.sidebar-toggle { background: none; border: none; cursor: pointer; color: var(--muted); padding: 4px; border-radius: 6px; transition: color var(--transition), background var(--transition); flex-shrink: 0; }
+.sidebar-toggle:hover { color: var(--text); background: var(--hover); }
+.sidebar-section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 16px 16px 6px; white-space: nowrap; overflow: hidden; }
+#sidebar.collapsed .sidebar-section-label, #sidebar.collapsed .sidebar-logo, #sidebar.collapsed .nav-label { opacity: 0; width: 0; overflow: hidden; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 9px 16px; cursor: pointer; border-radius: var(--radius-sm); margin: 1px 8px; color: var(--muted); font-size: 13px; font-weight: 500; transition: all var(--transition); white-space: nowrap; user-select: none; }
+.nav-item:hover { background: var(--hover); color: var(--text); }
+.nav-item.active { background: rgba(168,188,200,0.18); color: var(--accent); }
+.nav-item i { width: 16px; text-align: center; flex-shrink: 0; font-size: 14px; }
+#sidebar.collapsed .nav-item { justify-content: center; padding: 9px; }
+.sidebar-mood { padding: 12px 16px; border-top: var(--border); flex-shrink: 0; }
+.mood-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 500; white-space: nowrap; overflow: hidden; }
+.mood-icons { display: flex; gap: 4px; }
+.mood-icon { background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px; border-radius: 6px; transition: transform var(--transition), background var(--transition); flex: 1; text-align: center; }
+.mood-icon:hover { transform: scale(1.2); background: var(--hover); }
+.mood-icon.selected { background: rgba(168,188,200,0.25); }
+#sidebar.collapsed .sidebar-mood { display: none; }
+
+/* ─── TOPBAR ─── */
+.topbar-title { font-family: var(--font-display); font-size: 20px; font-weight: 500; font-style: italic; flex: 1; }
+.topbar-search-btn { display: flex; align-items: center; gap: 8px; background: var(--sidebar-bg); border: var(--border); border-radius: var(--radius-sm); padding: 6px 12px; cursor: pointer; color: var(--muted); font-size: 13px; font-family: var(--font-body); transition: all var(--transition); }
+.topbar-search-btn:hover { background: var(--hover); color: var(--text); }
+.topbar-search-btn kbd { font-size: 10px; background: var(--white); border: var(--border); border-radius: 4px; padding: 1px 5px; }
+
+/* ─── STATS ─── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.stat-card { background: var(--white); border: var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); transition: transform var(--transition); }
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(168,188,200,0.15); display: flex; align-items: center; justify-content: center; color: var(--accent); margin-bottom: 12px; font-size: 16px; }
+.stat-card-val { font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+.stat-card-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+/* ─── SECTION HEADING ─── */
+.section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.section-title { font-family: var(--font-display); font-size: 24px; font-weight: 500; position: relative; display: inline-block; }
+.section-title::after { content: ''; position: absolute; left: 0; bottom: -4px; width: 40px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+/* ─── BUTTONS ─── */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition); border: none; }
+.btn-primary { background: var(--accent); color: var(--white); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: transparent; color: var(--muted); border: var(--border); }
+.btn-ghost:hover { background: var(--hover); color: var(--text); }
+.btn-danger { background: transparent; color: var(--red-soft); border: 1px solid var(--red-soft); }
+.btn-danger:hover { background: var(--red-bg); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* ─── DAILY INTENTIONS ─── */
+.intention-card { background: var(--white); border: var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 32px; }
+.intention-card h3 { font-family: var(--font-display); font-size: 18px; font-weight: 500; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.intention-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.intention-field label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+.intention-field textarea { width: 100%; background: var(--sidebar-bg); border: var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--font-body); font-size: 13px; color: var(--text); resize: none; height: 72px; transition: border-color var(--transition); }
+.intention-field textarea:focus { outline: none; border-color: var(--accent); }
+.intention-save { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+.streak-badge { font-size: 12px; color: var(--accent); background: rgba(168,188,200,0.15); padding: 4px 10px; border-radius: 99px; font-weight: 500; }
+
+/* ─── GOALS GRID ─── */
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.goal-card { background: var(--white); border: var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); transition: transform var(--transition), box-shadow var(--transition); display: flex; flex-direction: column; gap: 12px; position: relative; }
+.goal-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.09); }
+.goal-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.goal-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.3; }
+.goal-priority { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.priority-high { background: var(--red-soft); }
+.priority-medium { background: var(--yellow-soft); }
+.priority-low { background: var(--green-soft); }
+.goal-category-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: rgba(196,184,168,0.2); color: var(--taupe); }
+.goal-intention-text { font-size: 12px; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.goal-progress-row { display: flex; align-items: center; gap: 10px; }
+.progress-bar-wrap { flex: 1; height: 5px; background: var(--divider); border-radius: 99px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.6s ease; }
+.goal-pct { font-size: 12px; font-weight: 600; color: var(--accent); min-width: 32px; text-align: right; }
+.goal-footer { display: flex; align-items: center; justify-content: space-between; }
+.goal-date { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.goal-status { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; letter-spacing: 0.05em; text-transform: uppercase; }
+.status-active { background: rgba(168,188,200,0.2); color: var(--accent); }
+.status-paused { background: rgba(196,184,168,0.2); color: var(--taupe); }
+.status-done { background: rgba(168,200,176,0.2); color: #7aaa85; }
+.goal-actions { display: flex; gap: 6px; }
+.goal-action-btn { background: none; border: none; cursor: pointer; color: var(--muted); padding: 4px 6px; border-radius: 6px; font-size: 13px; transition: all var(--transition); }
+.goal-action-btn:hover { background: var(--hover); color: var(--text); }
+
+/* ─── EMPTY STATE ─── */
+.empty-state { text-align: center; padding: 64px 32px; }
+.empty-state-icon { font-size: 40px; color: var(--taupe); margin-bottom: 16px; opacity: 0.6; }
+.empty-state h3 { font-family: var(--font-display); font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+.empty-state p { color: var(--muted); font-size: 14px; font-style: italic; margin-bottom: 24px; }
+
+/* ─── DRAWER ─── */
+#drawer-overlay { position: fixed; inset: 0; background: rgba(44,44,44,0.18); z-index: 100; opacity: 0; pointer-events: none; transition: opacity var(--transition); }
+#drawer-overlay.open { opacity: 1; pointer-events: all; }
+#goal-drawer { position: fixed; right: 0; top: 0; height: 100vh; width: 480px; max-width: 100vw; background: var(--white); border-left: var(--border); box-shadow: var(--shadow-lg); z-index: 101; transform: translateX(100%); transition: transform 0.22s ease; overflow-y: auto; display: flex; flex-direction: column; }
+#goal-drawer.open { transform: translateX(0); }
+.drawer-header { padding: 24px 24px 16px; border-bottom: var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-shrink: 0; }
+.drawer-close { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 18px; padding: 4px; border-radius: 6px; transition: all var(--transition); }
+.drawer-close:hover { background: var(--hover); color: var(--text); }
+.drawer-body { padding: 24px; flex: 1; }
+.drawer-section { margin-bottom: 24px; }
+.drawer-section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.drawer-section-content { font-size: 14px; color: var(--text); line-height: 1.6; }
+.progress-ring-wrap { display: flex; justify-content: center; margin: 20px 0; }
+.progress-ring-container { position: relative; width: 100px; height: 100px; }
+.progress-ring-svg { transform: rotate(-90deg); }
+.progress-ring-bg { fill: none; stroke: var(--divider); stroke-width: 8; }
+.progress-ring-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.progress-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.progress-ring-pct { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); }
+.progress-ring-label { font-size: 10px; color: var(--muted); }
+.drawer-slider { width: 100%; accent-color: var(--accent); margin-top: 8px; }
+.drawer-files { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.file-chip { display: flex; align-items: center; gap: 8px; background: var(--sidebar-bg); border: var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 12px; }
+.file-chip i { color: var(--accent); }
+.file-chip-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-chip-size { color: var(--muted); flex-shrink: 0; }
+
+/* ─── MODAL ─── */
+#modal-overlay { position: fixed; inset: 0; background: rgba(44,44,44,0.22); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; padding: 16px; }
+#modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--white); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.2s ease; }
+@keyframes modalIn { from { transform: translateY(12px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-header { padding: 24px 24px 16px; border-bottom: var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.modal-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.modal-footer { padding: 16px 24px; border-top: var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.form-group input, .form-group textarea, .form-group select { background: var(--sidebar-bg); border: var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--font-body); font-size: 13px; color: var(--text); transition: border-color var(--transition); }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--accent); background: var(--white); }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-group.error input, .form-group.error textarea, .form-group.error select { border-color: var(--red-soft); background: var(--red-bg); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group input[type="range"] { padding: 4px 0; background: none; accent-color: var(--accent); }
+.form-group input[type="date"] { cursor: pointer; }
+.form-group select { cursor: pointer; }
+.file-upload-zone { border: 1px dashed var(--divider); border-radius: var(--radius-sm); padding: 16px; text-align: center; cursor: pointer; transition: all var(--transition); color: var(--muted); font-size: 13px; }
+.file-upload-zone:hover { border-color: var(--accent); background: rgba(168,188,200,0.05); color: var(--text); }
+.attached-files-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.attached-file-item { display: flex; align-items: center; gap: 8px; background: var(--sidebar-bg); border: var(--border); border-radius: var(--radius-sm); padding: 7px 12px; font-size: 12px; }
+.attached-file-item i { color: var(--accent); }
+.attached-file-remove { background: none; border: none; cursor: pointer; color: var(--muted); margin-left: auto; padding: 2px 4px; border-radius: 4px; }
+.attached-file-remove:hover { color: var(--red-soft); background: var(--red-bg); }
+
+/* ─── SEARCH OVERLAY ─── */
+#search-overlay { position: fixed; inset: 0; background: rgba(44,44,44,0.22); z-index: 300; display: flex; align-items: flex-start; justify-content: center; padding-top: 80px; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+#search-overlay.open { opacity: 1; pointer-events: all; }
+.search-box { background: var(--white); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); width: 100%; max-width: 560px; overflow: hidden; animation: modalIn 0.15s ease; }
+.search-input-wrap { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: var(--border); }
+.search-input-wrap i { color: var(--muted); }
+.search-input-wrap input { flex: 1; border: none; background: none; font-family: var(--font-body); font-size: 16px; color: var(--text); }
+.search-input-wrap input:focus { outline: none; }
+.search-results { max-height: 360px; overflow-y: auto; }
+.search-result-item { padding: 12px 20px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; transition: background var(--transition); border-bottom: var(--border); }
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:hover { background: var(--sidebar-bg); }
+.search-result-title { font-size: 14px; font-weight: 500; }
+.search-result-meta { font-size: 12px; color: var(--muted); }
+.search-result-snippet { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; }
+mark { background: rgba(168,188,200,0.35); color: var(--text); border-radius: 2px; padding: 0 2px; }
+.search-empty { padding: 32px; text-align: center; color: var(--muted); font-style: italic; }
+
+/* ─── TOAST ─── */
+#toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: var(--sidebar-bg); border: var(--border); border-radius: var(--radius-sm); padding: 10px 20px; font-size: 13px; color: var(--text); box-shadow: var(--shadow); animation: toastIn 0.2s ease; white-space: nowrap; }
+@keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast.out { animation: toastOut 0.2s ease forwards; }
+@keyframes toastOut { to { transform: translateY(8px); opacity: 0; } }
+
+/* ─── CONFIRM MODAL ─── */
+#confirm-overlay { position: fixed; inset: 0; background: rgba(44,44,44,0.22); z-index: 400; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; padding: 16px; }
+#confirm-overlay.open { opacity: 1; pointer-events: all; }
+.confirm-box { background: var(--white); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 28px; max-width: 360px; width: 100%; animation: modalIn 0.15s ease; }
+.confirm-box h3 { font-family: var(--font-display); font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.confirm-box p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ─── TABS ─── */
+.tab-bar { display: flex; gap: 0; border-bottom: var(--border); margin-bottom: 28px; }
+.tab-btn { background: none; border: none; cursor: pointer; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--muted); padding: 10px 18px; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all var(--transition); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+
+/* ─── VISION BOARD ─── */
+.vision-masonry { columns: 3; column-gap: 16px; }
+@media (max-width: 768px) { .vision-masonry { columns: 2; } }
+@media (max-width: 480px) { .vision-masonry { columns: 1; } }
+.vision-card { break-inside: avoid; margin-bottom: 16px; position: relative; border-radius: var(--radius); overflow: hidden; border: var(--border); box-shadow: var(--shadow); background: var(--white); transition: transform var(--transition); cursor: pointer; }
+.vision-card:hover { transform: translateY(-2px); }
+.vision-card img { width: 100%; display: block; object-fit: cover; }
+.vision-card-caption { padding: 10px 12px; font-size: 12px; color: var(--muted); font-style: italic; background: var(--white); }
+.vision-card-del { position: absolute; top: 8px; right: 8px; background: rgba(253,252,250,0.9); border: var(--border); border-radius: 6px; cursor: pointer; padding: 4px 8px; font-size: 12px; color: var(--muted); opacity: 0; transition: all var(--transition); }
+.vision-card:hover .vision-card-del { opacity: 1; }
+.vision-card-del:hover { color: var(--red-soft); }
+.vision-upload-btn { border: 1px dashed var(--divider); border-radius: var(--radius); padding: 32px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; transition: all var(--transition); background: var(--white); }
+.vision-upload-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(168,188,200,0.05); }
+
+/* ─── TIMELINE ─── */
+.timeline-wrap { overflow-x: auto; padding-bottom: 16px; }
+.timeline-track { position: relative; padding: 40px 24px 16px; min-width: 600px; }
+.timeline-line { position: absolute; top: 60px; left: 24px; right: 24px; height: 2px; background: var(--divider); border-radius: 2px; }
+.timeline-today { position: absolute; top: 48px; height: 26px; width: 2px; background: var(--accent); border-radius: 2px; }
+.timeline-today::before { content: 'Today'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.timeline-item { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.timeline-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 2px var(--accent); cursor: pointer; transition: transform var(--transition); }
+.timeline-dot:hover { transform: scale(1.3); }
+.timeline-dot.overdue { box-shadow: 0 0 0 2px var(--red-soft); }
+.timeline-dot.done { box-shadow: 0 0 0 2px var(--green-soft); }
+.timeline-item-label { font-size: 10px; font-weight: 500; max-width: 80px; text-align: center; line-height: 1.3; }
+.timeline-date-label { font-size: 9px; color: var(--muted); }
+
+/* ─── FILES TAB ─── */
+.files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.file-card { background: var(--white); border: var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); transition: transform var(--transition); display: flex; flex-direction: column; gap: 8px; }
+.file-card:hover { transform: translateY(-2px); }
+.file-card-icon { font-size: 28px; color: var(--accent); }
+.file-card-name { font-size: 13px; font-weight: 500; word-break: break-all; }
+.file-card-meta { font-size: 11px; color: var(--muted); }
+.file-card-goal { font-size: 11px; color: var(--taupe); background: rgba(196,184,168,0.15); padding: 2px 8px; border-radius: 99px; display: inline-flex; width: fit-content; }
+
+/* ─── CATEGORIES ─── */
+.categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.category-card { background: var(--white); border: var(--border); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; transition: transform var(--transition); }
+.category-card:hover { transform: translateY(-2px); }
+.category-icon-badge { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.category-name { font-size: 14px; font-weight: 500; }
+.category-count { font-size: 12px; color: var(--muted); }
+.category-actions { margin-left: auto; display: flex; gap: 4px; }
+.category-action-btn { background: none; border: none; cursor: pointer; color: var(--muted); padding: 3px 5px; border-radius: 5px; font-size: 12px; transition: all var(--transition); }
+.category-action-btn:hover { background: var(--hover); color: var(--text); }
+.icon-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.icon-option { background: var(--sidebar-bg); border: var(--border); border-radius: var(--radius-sm); padding: 8px; text-align: center; cursor: pointer; font-size: 16px; transition: all var(--transition); }
+.icon-option:hover, .icon-option.selected { background: rgba(168,188,200,0.2); border-color: var(--accent); }
+.color-picker-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.color-option { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: border-color var(--transition), transform var(--transition); }
+.color-option:hover { transform: scale(1.15); }
+.color-option.selected { border-color: var(--text); }
+
+/* ─── PAST INTENTIONS ─── */
+.intentions-history { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+.intention-history-item { background: var(--white); border: var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 14px 16px; }
+.intention-history-date { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.intention-history-content p { font-size: 13px; margin-bottom: 4px; }
+.intention-history-content strong { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ─── FILTER ROW ─── */
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+.filter-chip { background: var(--white); border: var(--border); border-radius: 99px; padding: 5px 14px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all var(--transition); }
+.filter-chip:hover { background: var(--hover); color: var(--text); }
+.filter-chip.active { background: rgba(168,188,200,0.2); color: var(--accent); border-color: var(--accent); }
+
+/* ─── ONBOARDING ─── */
+#onboarding { position: fixed; inset: 0; background: var(--bg); z-index: 500; display: flex; align-items: center; justify-content: center; }
+.onboarding-box { max-width: 480px; width: 100%; padding: 48px 32px; text-align: center; }
+.onboarding-step { display: none; }
+.onboarding-step.active { display: block; }
+.onboarding-logo { font-family: var(--font-display); font-size: 36px; font-weight: 300; font-style: italic; color: var(--text); letter-spacing: 0.02em; margin-bottom: 8px; }
+.onboarding-logo span { color: var(--accent); }
+.onboarding-sub { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+.onboarding-step h2 { font-family: var(--font-display); font-size: 28px; font-weight: 500; margin-bottom: 8px; }
+.onboarding-step p { font-size: 14px; color: var(--muted); margin-bottom: 28px; font-style: italic; }
+.onboarding-input { width: 100%; background: var(--white); border: var(--border); border-radius: var(--radius-sm); padding: 14px 16px; font-family: var(--font-body); font-size: 16px; color: var(--text); text-align: center; margin-bottom: 20px; transition: border-color var(--transition); }
+.onboarding-input:focus { outline: none; border-color: var(--accent); }
+.onboarding-skip { background: none; border: none; cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 16px; text-decoration: underline; }
+.onboarding-skip:hover { color: var(--text); }
+.focus-area-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+.focus-area-btn { background: var(--white); border: var(--border); border-radius: var(--radius-sm); padding: 12px 8px; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--muted); transition: all var(--transition); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.focus-area-btn i { font-size: 18px; }
+.focus-area-btn.selected { background: rgba(168,188,200,0.15); border-color: var(--accent); color: var(--accent); }
+.onboarding-progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 32px; }
+.onboarding-progress-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--divider); transition: background var(--transition); }
+.onboarding-progress-dot.active { background: var(--accent); }
+
+/* ─── MOOD HISTORY ─── */
+.mood-history-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.mood-history-item { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.mood-history-date { color: var(--muted); min-width: 80px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  #sidebar { position: fixed; left: -220px; top: 0; height: 100vh; z-index: 50; transition: left var(--transition); }
+  #sidebar.mobile-open { left: 0; }
+  #goal-drawer { width: 100vw; }
+  .intention-fields { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  #content { padding: 16px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="onboarding-box">
+    <div class="onboarding-step active" id="ob-step-0">
+      <div class="onboarding-logo">LOCK <span>IN</span></div>
+      <div class="onboarding-sub">Your private sanctuary for goals, dreams & intention.</div>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:28px;">What should we call you?</p>
+      <input type="text" class="onboarding-input" id="ob-name" placeholder="Your name..." autocomplete="off" />
+      <button class="btn btn-primary" style="width:100%" onclick="obNext()">Begin <i class="fa-solid fa-arrow-right"></i></button>
+      <br><button class="onboarding-skip" onclick="obSkip()">Skip setup</button>
+    </div>
+    <div class="onboarding-step" id="ob-step-1">
+      <div class="onboarding-progress"><div class="onboarding-progress-dot active"></div><div class="onboarding-progress-dot"></div><div class="onboarding-progress-dot"></div></div>
+      <h2>Choose your focus areas</h2>
+      <p>Select what matters most to you right now.</p>
+      <div class="focus-area-grid" id="focus-area-grid"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="obNext()">Next <i class="fa-solid fa-arrow-right"></i></button>
+      <br><button class="onboarding-skip" onclick="obSkip()">Skip</button>
+    </div>
+    <div class="onboarding-step" id="ob-step-2">
+      <div class="onboarding-progress"><div class="onboarding-progress-dot active"></div><div class="onboarding-progress-dot active"></div><div class="onboarding-progress-dot"></div></div>
+      <h2>Set your first goal</h2>
+      <p>What's the one thing you're working towards right now?</p>
+      <input type="text" class="onboarding-input" id="ob-goal-title" placeholder="My goal is..." autocomplete="off" />
+      <button class="btn btn-primary" style="width:100%" onclick="obNext()">Next <i class="fa-solid fa-arrow-right"></i></button>
+      <br><button class="onboarding-skip" onclick="obSkip()">Skip</button>
+    </div>
+    <div class="onboarding-step" id="ob-step-3">
+      <div class="onboarding-progress"><div class="onboarding-progress-dot active"></div><div class="onboarding-progress-dot active"></div><div class="onboarding-progress-dot active"></div></div>
+      <h2>Set today's intention</h2>
+      <p>One sentence. What will guide your day?</p>
+      <input type="text" class="onboarding-input" id="ob-intention" placeholder="Today I choose to..." autocomplete="off" />
+      <button class="btn btn-primary" style="width:100%" onclick="obFinish()">Enter your sanctuary <i class="fa-solid fa-door-open"></i></button>
+      <br><button class="onboarding-skip" onclick="obSkip()">Skip</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">LOCK <span>IN</span></div>
+      <button class="sidebar-toggle" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Collapse sidebar">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+    <div class="sidebar-section-label">Navigate</div>
+    <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')"><i class="fa-solid fa-house"></i><span class="nav-label">Dashboard</span></div>
+    <div class="nav-item" data-page="goals" onclick="navigateTo('goals')"><i class="fa-solid fa-bullseye"></i><span class="nav-label">Goals</span></div>
+    <div class="nav-item" data-page="vision" onclick="navigateTo('vision')"><i class="fa-solid fa-images"></i><span class="nav-label">Vision Board</span></div>
+    <div class="nav-item" data-page="timeline" onclick="navigateTo('timeline')"><i class="fa-solid fa-timeline"></i><span class="nav-label">Timeline</span></div>
+    <div class="nav-item" data-page="intentions" onclick="navigateTo('intentions')"><i class="fa-solid fa-feather"></i><span class="nav-label">Intentions</span></div>
+    <div class="nav-item" data-page="files" onclick="navigateTo('files')"><i class="fa-solid fa-folder"></i><span class="nav-label">Files</span></div>
+    <div class="nav-item" data-page="categories" onclick="navigateTo('categories')"><i class="fa-solid fa-tag"></i><span class="nav-label">Categories</span></div>
+    <div style="flex:1"></div>
+    <div class="sidebar-mood">
+      <div class="mood-label">How are you feeling?</div>
+      <div class="mood-icons" id="mood-icons">
+        <button class="mood-icon" data-mood="1" title="Exhausted" onclick="setMood(1)">😴</button>
+        <button class="mood-icon" data-mood="2" title="Low" onclick="setMood(2)">😔</button>
+        <button class="mood-icon" data-mood="3" title="Okay" onclick="setMood(3)">😐</button>
+        <button class="mood-icon" data-mood="4" title="Good" onclick="setMood(4)">🙂</button>
+        <button class="mood-icon" data-mood="5" title="Thriving" onclick="setMood(5)">✨</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <button class="topbar-search-btn" onclick="openSearch()"><i class="fa-solid fa-magnifying-glass"></i> Search <kbd>⌘K</kbd></button>
+    </div>
+    <div id="content">
+      <!-- Pages rendered here by JS -->
+    </div>
+  </div>
+
+</div>
+
+<!-- GOAL DRAWER -->
+<div id="drawer-overlay" onclick="closeDrawer()"></div>
+<div id="goal-drawer">
+  <div class="drawer-header">
+    <div>
+      <div id="drawer-category-tag" class="goal-category-tag" style="margin-bottom:8px"></div>
+      <div id="drawer-title" style="font-family:var(--font-display);font-size:24px;font-weight:600;line-height:1.3"></div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="drawer-body">
+    <div class="progress-ring-wrap">
+      <div class="progress-ring-container">
+        <svg class="progress-ring-svg" width="100" height="100">
+          <circle class="progress-ring-bg" cx="50" cy="50" r="41" />
+          <circle class="progress-ring-fill" id="drawer-ring" cx="50" cy="50" r="41" stroke-dasharray="257.6" stroke-dashoffset="257.6" />
+        </svg>
+        <div class="progress-ring-text"><div class="progress-ring-pct" id="drawer-pct">0%</div><div class="progress-ring-label">progress</div></div>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">Adjust Progress</div>
+      <input type="range" min="0" max="100" class="drawer-slider" id="drawer-slider" oninput="updateDrawerProgress(this.value)" />
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">Status</div>
+      <select id="drawer-status" class="form-group" style="background:var(--sidebar-bg);border:var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-family:var(--font-body);font-size:13px;color:var(--text);width:100%" onchange="updateDrawerStatus(this.value)">
+        <option value="active">Active</option>
+        <option value="paused">Paused</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">Your Why</div>
+      <div class="drawer-section-content" id="drawer-intention">—</div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">Action Plan</div>
+      <div class="drawer-section-content" id="drawer-plan" style="white-space:pre-wrap">—</div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">Target Date</div>
+      <div class="drawer-section-content" id="drawer-date">—</div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">Attached Files</div>
+      <div class="drawer-files" id="drawer-files"></div>
+    </div>
+    <div class="drawer-section">
+      <button class="btn btn-ghost" style="width:100%" id="drawer-edit-btn" onclick="editGoalFromDrawer()"><i class="fa-solid fa-pen"></i> Edit Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">New Goal</div>
+      <button class="drawer-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div id="search-overlay" onclick="closeSearch(event)">
+  <div class="search-box" onclick="event.stopPropagation()">
+    <div class="search-input-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="search-input" placeholder="Search goals, intentions, plans..." oninput="doSearch(this.value)" />
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm-overlay">
+  <div class="confirm-box">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-message">This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+// ─── CONSTANTS ──────────────────────────────────────────────────────────────
+const ICON_OPTIONS = ['fa-star','fa-heart','fa-bolt','fa-briefcase','fa-dumbbell','fa-plane','fa-book','fa-music','fa-palette','fa-leaf','fa-coins','fa-users','fa-brain','fa-camera','fa-code','fa-graduation-cap','fa-house','fa-seedling','fa-sun','fa-moon'];
+const COLOR_OPTIONS = ['#A8BCC8','#C4B8A8','#B8C4A8','#C4A8B8','#A8B8C4','#C8B8A8','#A8C4B8','#C4C4A8','#B4A8C4','#C8A8A8'];
+const DEFAULT_CATEGORIES = [
+  {id:'cat-career',name:'Career',icon:'fa-briefcase',color:'#A8BCC8'},
+  {id:'cat-health',name:'Health',icon:'fa-dumbbell',color:'#B8C4A8'},
+  {id:'cat-travel',name:'Travel',icon:'fa-plane',color:'#A8C4B8'},
+  {id:'cat-personal',name:'Personal',icon:'fa-star',color:'#C4B8A8'},
+  {id:'cat-money',name:'Money',icon:'fa-coins',color:'#C8B8A8'},
+  {id:'cat-social',name:'Social',icon:'fa-users',color:'#C4C4A8'},
+  {id:'cat-mindset',name:'Mindset',icon:'fa-brain',color:'#B4A8C4'},
+  {id:'cat-relationships',name:'Relationships',icon:'fa-heart',color:'#C4A8B8'},
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let state = {
+  goals: [],
+  categories: [],
+  visionImages: [],
+  intentions: [],
+  moods: [],
+  userName: '',
+  sidebarCollapsed: false,
+  currentPage: 'dashboard',
+};
+let currentDrawerGoalId = null;
+let pendingConfirmCallback = null;
+
+// ─── PERSIST ────────────────────────────────────────────────────────────────
+function save() { localStorage.setItem('lockin_state', JSON.stringify(state)); }
+function load() {
+  const raw = localStorage.getItem('lockin_state');
+  if (raw) {
+    try { state = Object.assign(state, JSON.parse(raw)); } catch(e){}
+  }
+  if (!state.categories || !state.categories.length) state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+}
+
+// ─── INIT ───────────────────────────────────────────────────────────────────
+load();
+document.addEventListener('DOMContentLoaded', () => {
+  if (state.userName) {
+    document.getElementById('onboarding').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    initApp();
+  } else {
+    buildOnboarding();
+  }
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+    if (e.key === 'Escape') { closeModal(); closeDrawer(); closeSearch(); closeConfirm(); }
+  });
+});
+
+function initApp() {
+  if (state.sidebarCollapsed) document.getElementById('sidebar').classList.add('collapsed');
+  renderMoodIcons();
+  renderTodayMood();
+  navigateTo(state.currentPage || 'dashboard');
+}
+
+// ─── ONBOARDING ─────────────────────────────────────────────────────────────
+let obCurrentStep = 0;
+function buildOnboarding() {
+  const grid = document.getElementById('focus-area-grid');
+  DEFAULT_CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'focus-area-btn';
+    btn.dataset.id = cat.id;
+    btn.innerHTML = `<i class="fa-solid ${cat.icon}" style="color:${cat.color}"></i>${cat.name}`;
+    btn.onclick = () => btn.classList.toggle('selected');
+    grid.appendChild(btn);
+  });
+}
+function obNext() {
+  if (obCurrentStep === 0) {
+    const name = document.getElementById('ob-name').value.trim();
+    state.userName = name || 'Friend';
+  }
+  if (obCurrentStep === 2) {
+    const goalTitle = document.getElementById('ob-goal-title').value.trim();
+    if (goalTitle) {
+      const cat = state.categories[0];
+      addGoal({ title: goalTitle, categoryId: cat ? cat.id : '', intention: '', plan: '', targetDate: '', status: 'active', progress: 0, priority: 'medium', files: [] });
+    }
+  }
+  obCurrentStep++;
+  document.querySelectorAll('.onboarding-step').forEach((el, i) => el.classList.toggle('active', i === obCurrentStep));
+}
+function obFinish() {
+  const intentionText = document.getElementById('ob-intention').value.trim();
+  if (intentionText) {
+    saveIntention(intentionText, '');
+  }
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  save();
+  initApp();
+}
+function obSkip() {
+  if (!state.userName) state.userName = 'Friend';
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  if (!state.categories.length) state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+  save();
+  initApp();
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────────────
+const PAGE_TITLES = { dashboard:'Dashboard', goals:'Goals', vision:'Vision Board', timeline:'Timeline', intentions:'Daily Intentions', files:'Files', categories:'Categories' };
+function navigateTo(page) {
+  state.currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  if (page === 'dashboard') renderDashboard(content);
+  else if (page === 'goals') renderGoals(content);
+  else if (page === 'vision') renderVision(content);
+  else if (page === 'timeline') renderTimeline(content);
+  else if (page === 'intentions') renderIntentions(content);
+  else if (page === 'files') renderFiles(content);
+  else if (page === 'categories') renderCategories(content);
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  sidebar.classList.toggle('collapsed', state.sidebarCollapsed);
+  save();
+}
+
+// ─── DASHBOARD ──────────────────────────────────────────────────────────────
+function renderDashboard(el) {
+  const totalGoals = state.goals.length;
+  const avgProgress = totalGoals ? Math.round(state.goals.reduce((s,g) => s+g.progress, 0) / totalGoals) : 0;
+  const now = new Date();
+  const monthStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const completedThisMonth = state.goals.filter(g => g.status === 'done' && g.completedAt && g.completedAt.startsWith(monthStr)).length;
+  const allFiles = state.goals.flatMap(g => g.files || []);
+  const catCounts = {};
+  state.goals.forEach(g => { catCounts[g.categoryId] = (catCounts[g.categoryId]||0)+1; });
+  const topCatId = Object.entries(catCounts).sort((a,b)=>b[1]-a[1])[0]?.[0];
+  const topCat = state.categories.find(c => c.id === topCatId);
+  const streak = calcIntentionStreak();
+  const todayKey = todayDateKey();
+  const todayIntention = state.intentions.find(i => i.date === todayKey);
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-card-icon"><i class="fa-solid fa-bullseye"></i></div><div class="stat-card-val">${totalGoals}</div><div class="stat-card-label">Total Goals</div></div>
+      <div class="stat-card"><div class="stat-card-icon"><i class="fa-solid fa-chart-line"></i></div><div class="stat-card-val">${avgProgress}%</div><div class="stat-card-label">Avg Progress</div></div>
+      <div class="stat-card"><div class="stat-card-icon"><i class="fa-solid fa-check-circle"></i></div><div class="stat-card-val">${completedThisMonth}</div><div class="stat-card-label">Completed This Month</div></div>
+      <div class="stat-card"><div class="stat-card-icon"><i class="fa-solid fa-paperclip"></i></div><div class="stat-card-val">${allFiles.length}</div><div class="stat-card-label">Files Stored</div></div>
+      <div class="stat-card"><div class="stat-card-icon"><i class="fa-solid fa-tag"></i></div><div class="stat-card-val" style="font-size:18px">${topCat ? topCat.name : '—'}</div><div class="stat-card-label">Most Active Category</div></div>
+      <div class="stat-card"><div class="stat-card-icon"><i class="fa-solid fa-fire"></i></div><div class="stat-card-val">${streak}</div><div class="stat-card-label">Intention Streak</div></div>
+    </div>
+    <div class="intention-card">
+      <h3><i class="fa-solid fa-feather" style="color:var(--accent);font-size:16px"></i> Today's Intention — <span style="color:var(--muted);font-size:14px;font-weight:400">${formatDate(todayKey)}</span></h3>
+      <div class="intention-fields">
+        <div class="intention-field"><label>Your intention for today</label><textarea id="dash-intention-text" placeholder="I intend to...">${todayIntention ? todayIntention.text : ''}</textarea></div>
+        <div class="intention-field"><label>Three things I'm grateful for</label><textarea id="dash-gratitude-text" placeholder="1. 2. 3.">${todayIntention ? todayIntention.gratitude : ''}</textarea></div>
+      </div>
+      <div class="intention-save">
+        <span class="streak-badge"><i class="fa-solid fa-fire"></i> ${streak}-day streak</span>
+        <button class="btn btn-primary btn-sm" onclick="saveTodayIntention()">Save <i class="fa-solid fa-check"></i></button>
+      </div>
+    </div>
+    <div class="section-heading"><div class="section-title">Active Goals</div><button class="btn btn-primary btn-sm" onclick="navigateTo('goals')">View all</button></div>
+    <div class="goals-grid" id="dash-goals-grid"></div>
+  `;
+
+  const activeGoals = state.goals.filter(g => g.status === 'active').slice(0,6);
+  const grid = el.querySelector('#dash-goals-grid');
+  if (!activeGoals.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon"><i class="fa-solid fa-seedling"></i></div><h3>Nothing planted yet</h3><p>What's the one thing you're working towards right now?</p><button class="btn btn-primary" onclick="navigateTo('goals')">Add your first goal</button></div>`;
+  } else {
+    activeGoals.forEach(g => grid.appendChild(buildGoalCard(g)));
+  }
+}
+
+// ─── GOALS ──────────────────────────────────────────────────────────────────
+function renderGoals(el) {
+  let filterStatus = 'all', filterCat = 'all';
+  function getFiltered() {
+    return state.goals.filter(g => {
+      if (filterStatus !== 'all' && g.status !== filterStatus) return false;
+      if (filterCat !== 'all' && g.categoryId !== filterCat) return false;
+      return true;
+    });
+  }
+  function rebuild() {
+    const grid = el.querySelector('#goals-grid');
+    grid.innerHTML = '';
+    const filtered = getFiltered();
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon"><i class="fa-solid fa-bullseye"></i></div><h3>No goals here yet</h3><p>What's the one thing you're working towards right now?</p><button class="btn btn-primary" onclick="openGoalModal()">Add a goal</button></div>`;
+    } else {
+      filtered.forEach(g => grid.appendChild(buildGoalCard(g)));
+    }
+    el.querySelectorAll('.filter-chip').forEach(chip => {
+      if (chip.dataset.status !== undefined) chip.classList.toggle('active', chip.dataset.status === filterStatus);
+      if (chip.dataset.cat !== undefined) chip.classList.toggle('active', chip.dataset.cat === filterCat);
+    });
+  }
+  el.innerHTML = `
+    <div class="section-heading"><div class="section-title">Goals</div><button class="btn btn-primary" onclick="openGoalModal()"><i class="fa-solid fa-plus"></i> New Goal</button></div>
+    <div class="filter-row">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">STATUS</span>
+      <div class="filter-chip active" data-status="all" onclick="filterStatus='all';rebuild();this.closest('.filter-row').querySelectorAll('[data-status]').forEach(c=>c.classList.toggle('active',c.dataset.status==='all'))">All</div>
+      <div class="filter-chip" data-status="active" onclick="filterGoals(this,'status','active')">Active</div>
+      <div class="filter-chip" data-status="paused" onclick="filterGoals(this,'status','paused')">Paused</div>
+      <div class="filter-chip" data-status="done" onclick="filterGoals(this,'status','done')">Done</div>
+    </div>
+    <div class="filter-row" id="cat-filter-row">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">CATEGORY</span>
+      <div class="filter-chip active" data-cat="all">All</div>
+      ${state.categories.map(c=>`<div class="filter-chip" data-cat="${c.id}">${c.name}</div>`).join('')}
+    </div>
+    <div class="goals-grid" id="goals-grid"></div>
+  `;
+  el.querySelectorAll('[data-status]').forEach(chip => {
+    chip.onclick = () => { filterStatus = chip.dataset.status; el.querySelectorAll('[data-status]').forEach(c=>c.classList.toggle('active',c.dataset.status===filterStatus)); rebuild(); };
+  });
+  el.querySelectorAll('[data-cat]').forEach(chip => {
+    chip.onclick = () => { filterCat = chip.dataset.cat; el.querySelectorAll('[data-cat]').forEach(c=>c.classList.toggle('active',c.dataset.cat===filterCat)); rebuild(); };
+  });
+  rebuild();
+}
+
+function buildGoalCard(g) {
+  const cat = state.categories.find(c => c.id === g.categoryId);
+  const card = document.createElement('div');
+  card.className = 'goal-card';
+  const isOverdue = g.targetDate && new Date(g.targetDate) < new Date() && g.status !== 'done';
+  card.innerHTML = `
+    <div class="goal-card-top">
+      <div class="goal-title">${escHtml(g.title)}</div>
+      <div class="goal-priority priority-${g.priority}" title="${g.priority} priority"></div>
+    </div>
+    ${cat ? `<div class="goal-category-tag"><i class="fa-solid ${cat.icon}" style="color:${cat.color}"></i>${cat.name}</div>` : ''}
+    ${g.intention ? `<div class="goal-intention-text">${escHtml(g.intention)}</div>` : ''}
+    <div class="goal-progress-row">
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${g.progress}%"></div></div>
+      <div class="goal-pct">${g.progress}%</div>
+    </div>
+    <div class="goal-footer">
+      <div class="goal-date">${g.targetDate ? `<i class="fa-regular fa-calendar"></i> ${formatDate(g.targetDate)}${isOverdue ? ' <span style="color:var(--red-soft);font-weight:600">Overdue</span>' : ''}` : ''}</div>
+      <div class="goal-status status-${g.status}">${g.status}</div>
+    </div>
+    <div class="goal-actions">
+      <button class="goal-action-btn" title="View" onclick="openDrawer('${g.id}')"><i class="fa-solid fa-eye"></i></button>
+      <button class="goal-action-btn" title="Edit" onclick="openGoalModal('${g.id}')"><i class="fa-solid fa-pen"></i></button>
+      <button class="goal-action-btn" title="Delete" onclick="confirmDeleteGoal('${g.id}')"><i class="fa-solid fa-trash"></i></button>
+    </div>
+  `;
+  return card;
+}
+
+function addGoal(data) {
+  const goal = { id: 'g-'+Date.now(), ...data, files: data.files || [], createdAt: new Date().toISOString() };
+  state.goals.push(goal);
+  save();
+  return goal;
+}
+
+function openGoalModal(goalId) {
+  const existing = goalId ? state.goals.find(g => g.id === goalId) : null;
+  let tempFiles = existing ? JSON.parse(JSON.stringify(existing.files || [])) : [];
+
+  document.getElementById('modal-title').textContent = existing ? 'Edit Goal' : 'New Goal';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group" id="fg-title"><label>Goal Title *</label><input type="text" id="gf-title" placeholder="What do you want to achieve?" value="${existing ? escAttr(existing.title) : ''}" /></div>
+    <div class="form-row">
+      <div class="form-group" id="fg-cat"><label>Category</label>
+        <select id="gf-cat">
+          <option value="">No category</option>
+          ${state.categories.map(c=>`<option value="${c.id}" ${existing&&existing.categoryId===c.id?'selected':''}>${c.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Priority</label>
+        <select id="gf-priority">
+          <option value="low" ${existing&&existing.priority==='low'?'selected':''}>Low</option>
+          <option value="medium" ${!existing||existing.priority==='medium'?'selected':''}>Medium</option>
+          <option value="high" ${existing&&existing.priority==='high'?'selected':''}>High</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Your Why (Intention)</label><textarea id="gf-intention" placeholder="Why does this matter to you?">${existing ? escHtml(existing.intention) : ''}</textarea></div>
+    <div class="form-group"><label>Action Plan</label><textarea id="gf-plan" style="min-height:100px" placeholder="How will you make this happen?">${existing ? escHtml(existing.plan) : ''}</textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Target Date</label><input type="date" id="gf-date" value="${existing ? existing.targetDate : ''}" /></div>
+      <div class="form-group"><label>Status</label>
+        <select id="gf-status">
+          <option value="active" ${!existing||existing.status==='active'?'selected':''}>Active</option>
+          <option value="paused" ${existing&&existing.status==='paused'?'selected':''}>Paused</option>
+          <option value="done" ${existing&&existing.status==='done'?'selected':''}>Done</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Progress — <span id="gf-prog-label">${existing ? existing.progress : 0}%</span></label>
+      <input type="range" id="gf-progress" min="0" max="100" value="${existing ? existing.progress : 0}" oninput="document.getElementById('gf-prog-label').textContent=this.value+'%'" />
+    </div>
+    <div class="form-group">
+      <label>Attachments</label>
+      <div class="file-upload-zone" onclick="document.getElementById('gf-file-input').click()"><i class="fa-solid fa-paperclip"></i> Attach files (images, PDF, etc.)</div>
+      <input type="file" id="gf-file-input" multiple style="display:none" onchange="handleGoalFileUpload(event, tempFilesRef)" />
+      <div class="attached-files-list" id="gf-files-list"></div>
+    </div>
+  `;
+  window.__gfTempFiles = tempFiles;
+  renderAttachedFiles();
+
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveGoalFromModal(${goalId ? `'${goalId}'` : null})">${existing ? 'Save Changes' : 'Create Goal'}</button>
+  `;
+  openModal();
+  document.getElementById('gf-file-input').onchange = (e) => handleGoalFileUpload(e);
+}
+
+function renderAttachedFiles() {
+  const list = document.getElementById('gf-files-list');
+  if (!list) return;
+  list.innerHTML = window.__gfTempFiles.map((f,i) => `
+    <div class="attached-file-item">
+      <i class="fa-solid ${fileIcon(f.name)} " style="color:var(--accent)"></i>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.name)}</span>
+      <span style="color:var(--muted);font-size:11px">${formatBytes(f.size)}</span>
+      <button class="attached-file-remove" onclick="removeAttachment(${i})"><i class="fa-solid fa-xmark"></i></button>
+    </div>`).join('');
+}
+
+function removeAttachment(i) { window.__gfTempFiles.splice(i,1); renderAttachedFiles(); }
+
+function handleGoalFileUpload(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      window.__gfTempFiles.push({ name: file.name, size: file.size, type: file.type, data: e.target.result });
+      renderAttachedFiles();
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+}
+
+function saveGoalFromModal(goalId) {
+  const titleEl = document.getElementById('gf-title');
+  const title = titleEl.value.trim();
+  if (!title) { document.getElementById('fg-title').classList.add('error'); titleEl.focus(); return; }
+  document.getElementById('fg-title').classList.remove('error');
+  const data = {
+    title,
+    categoryId: document.getElementById('gf-cat').value,
+    priority: document.getElementById('gf-priority').value,
+    intention: document.getElementById('gf-intention').value.trim(),
+    plan: document.getElementById('gf-plan').value.trim(),
+    targetDate: document.getElementById('gf-date').value,
+    status: document.getElementById('gf-status').value,
+    progress: parseInt(document.getElementById('gf-progress').value),
+    files: window.__gfTempFiles || [],
+  };
+  if (goalId) {
+    const g = state.goals.find(g => g.id === goalId);
+    if (g) {
+      if (data.status === 'done' && g.status !== 'done') data.completedAt = new Date().toISOString();
+      Object.assign(g, data);
+    }
+    toast('Goal updated ✓');
+  } else {
+    data.completedAt = data.status === 'done' ? new Date().toISOString() : undefined;
+    addGoal(data);
+    toast('Goal created ✓');
+  }
+  save();
+  closeModal();
+  navigateTo(state.currentPage);
+}
+
+function confirmDeleteGoal(goalId) {
+  const g = state.goals.find(g => g.id === goalId);
+  openConfirm(`Delete "${g?.title}"?`, 'This goal and all its data will be permanently removed.', () => {
+    state.goals = state.goals.filter(g => g.id !== goalId);
+    save();
+    closeDrawer();
+    toast('Goal deleted');
+    navigateTo(state.currentPage);
+  });
+}
+
+// ─── DRAWER ─────────────────────────────────────────────────────────────────
+function openDrawer(goalId) {
+  const g = state.goals.find(g => g.id === goalId);
+  if (!g) return;
+  currentDrawerGoalId = goalId;
+  const cat = state.categories.find(c => c.id === g.categoryId);
+  document.getElementById('drawer-title').textContent = g.title;
+  document.getElementById('drawer-category-tag').innerHTML = cat ? `<i class="fa-solid ${cat.icon}" style="color:${cat.color}"></i> ${cat.name}` : '';
+  document.getElementById('drawer-category-tag').style.display = cat ? 'inline-flex' : 'none';
+  document.getElementById('drawer-intention').textContent = g.intention || '—';
+  document.getElementById('drawer-plan').textContent = g.plan || '—';
+  document.getElementById('drawer-date').textContent = g.targetDate ? formatDate(g.targetDate) : '—';
+  document.getElementById('drawer-status').value = g.status;
+  document.getElementById('drawer-slider').value = g.progress;
+  updateRing(g.progress);
+  const filesEl = document.getElementById('drawer-files');
+  if (g.files && g.files.length) {
+    filesEl.innerHTML = g.files.map(f => `<div class="file-chip"><i class="fa-solid ${fileIcon(f.name)}"></i><span class="file-chip-name">${escHtml(f.name)}</span><span class="file-chip-size">${formatBytes(f.size)}</span>${f.data ? `<a href="${f.data}" download="${f.name}" style="color:var(--accent);font-size:12px"><i class="fa-solid fa-download"></i></a>` : ''}</div>`).join('');
+  } else {
+    filesEl.innerHTML = '<div style="font-size:12px;color:var(--muted);font-style:italic">No files attached.</div>';
+  }
+  document.getElementById('drawer-overlay').classList.add('open');
+  document.getElementById('goal-drawer').classList.add('open');
+  setTimeout(() => { const ring = document.getElementById('drawer-ring'); ring.style.strokeDashoffset = 257.6 - (257.6 * g.progress / 100); }, 50);
+}
+
+function closeDrawer() {
+  document.getElementById('drawer-overlay').classList.remove('open');
+  document.getElementById('goal-drawer').classList.remove('open');
+  currentDrawerGoalId = null;
+}
+
+function updateDrawerProgress(val) {
+  document.getElementById('drawer-pct').textContent = val + '%';
+  document.getElementById('drawer-ring').style.strokeDashoffset = 257.6 - (257.6 * val / 100);
+  if (currentDrawerGoalId) {
+    const g = state.goals.find(g => g.id === currentDrawerGoalId);
+    if (g) { g.progress = parseInt(val); save(); }
+  }
+}
+
+function updateDrawerStatus(val) {
+  if (currentDrawerGoalId) {
+    const g = state.goals.find(g => g.id === currentDrawerGoalId);
+    if (g) {
+      if (val === 'done' && g.status !== 'done') g.completedAt = new Date().toISOString();
+      g.status = val;
+      save();
+      toast('Status updated ✓');
+    }
+  }
+}
+
+function editGoalFromDrawer() { if (currentDrawerGoalId) { closeDrawer(); openGoalModal(currentDrawerGoalId); } }
+function updateRing(pct) { document.getElementById('drawer-pct').textContent = pct + '%'; }
+
+// ─── VISION BOARD ────────────────────────────────────────────────────────────
+function renderVision(el) {
+  el.innerHTML = `
+    <div class="section-heading"><div class="section-title">Vision Board</div>
+      <button class="btn btn-primary" onclick="document.getElementById('vision-upload').click()"><i class="fa-solid fa-plus"></i> Add Image</button>
+    </div>
+    <input type="file" id="vision-upload" accept="image/*" multiple style="display:none" onchange="handleVisionUpload(event)" />
+    <div id="vision-grid"></div>
+  `;
+  renderVisionGrid(el.querySelector('#vision-grid'));
+}
+
+function renderVisionGrid(container) {
+  if (!state.visionImages.length) {
+    container.innerHTML = `<div class="vision-upload-btn" onclick="document.getElementById('vision-upload').click()"><i class="fa-solid fa-image" style="font-size:28px;margin-bottom:8px;display:block;color:var(--accent)"></i>Start with one image that makes you feel something.<br><span style="font-size:12px;color:var(--muted);margin-top:4px;display:block">Click to upload</span></div>`;
+    return;
+  }
+  const masonry = document.createElement('div');
+  masonry.className = 'vision-masonry';
+  state.visionImages.forEach((img, i) => {
+    const card = document.createElement('div');
+    card.className = 'vision-card';
+    card.innerHTML = `
+      <img src="${img.data}" alt="${escAttr(img.caption||'')}" loading="lazy" />
+      ${img.caption ? `<div class="vision-card-caption">${escHtml(img.caption)}</div>` : ''}
+      <button class="vision-card-del" onclick="deleteVisionImage(${i},event)"><i class="fa-solid fa-xmark"></i></button>
+    `;
+    card.querySelector('img').onclick = () => openVisionCaptionModal(i);
+    masonry.appendChild(card);
+  });
+  container.innerHTML = '';
+  container.appendChild(masonry);
+}
+
+function handleVisionUpload(event) {
+  const files = Array.from(event.target.files);
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      state.visionImages.push({ data: e.target.result, caption: '', uploadedAt: new Date().toISOString() });
+      loaded++;
+      if (loaded === files.length) { save(); navigateTo('vision'); toast('Image added ✓'); }
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+}
+
+function deleteVisionImage(i, event) {
+  event.stopPropagation();
+  openConfirm('Remove this image?', 'It will be removed from your vision board.', () => {
+    state.visionImages.splice(i,1);
+    save();
+    navigateTo('vision');
+    toast('Image removed');
+  });
+}
+
+function openVisionCaptionModal(i) {
+  const img = state.visionImages[i];
+  document.getElementById('modal-title').textContent = 'Edit Caption';
+  document.getElementById('modal-body').innerHTML = `
+    <img src="${img.data}" style="width:100%;border-radius:var(--radius-sm);max-height:200px;object-fit:cover;margin-bottom:8px" />
+    <div class="form-group"><label>Caption</label><input type="text" id="vision-caption-input" value="${escAttr(img.caption||'')}" placeholder="A short caption..." /></div>
+  `;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveVisionCaption(${i})">Save</button>
+  `;
+  openModal();
+}
+
+function saveVisionCaption(i) {
+  state.visionImages[i].caption = document.getElementById('vision-caption-input').value.trim();
+  save();
+  closeModal();
+  navigateTo('vision');
+  toast('Caption saved ✓');
+}
+
+// ─── INTENTIONS ──────────────────────────────────────────────────────────────
+function todayDateKey() { return new Date().toISOString().slice(0,10); }
+function saveIntention(text, gratitude) {
+  const key = todayDateKey();
+  const existing = state.intentions.findIndex(i => i.date === key);
+  if (existing >= 0) state.intentions[existing] = { date: key, text, gratitude };
+  else state.intentions.unshift({ date: key, text, gratitude });
+  save();
+}
+
+function saveTodayIntention() {
+  const text = document.getElementById('dash-intention-text')?.value.trim() || '';
+  const gratitude = document.getElementById('dash-gratitude-text')?.value.trim() || '';
+  saveIntention(text, gratitude);
+  toast('Intention saved ✓');
+  navigateTo('dashboard');
+}
+
+function calcIntentionStreak() {
+  if (!state.intentions.length) return 0;
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    if (state.intentions.find(x => x.date === key && (x.text || x.gratitude))) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function renderIntentions(el) {
+  const todayKey = todayDateKey();
+  const todayIntention = state.intentions.find(i => i.date === todayKey);
+  const streak = calcIntentionStreak();
+  el.innerHTML = `
+    <div class="section-heading"><div class="section-title">Daily Intentions</div><span class="streak-badge"><i class="fa-solid fa-fire"></i> ${streak}-day streak</span></div>
+    <div class="intention-card">
+      <h3><i class="fa-solid fa-sun" style="color:var(--accent);font-size:16px"></i> Today — ${formatDate(todayKey)}</h3>
+      <div class="intention-fields">
+        <div class="intention-field"><label>Your intention</label><textarea id="int-text" placeholder="I intend to...">${todayIntention ? todayIntention.text : ''}</textarea></div>
+        <div class="intention-field"><label>Gratitude</label><textarea id="int-gratitude" placeholder="1. 2. 3.">${todayIntention ? todayIntention.gratitude : ''}</textarea></div>
+      </div>
+      <div style="margin-top:12px;text-align:right"><button class="btn btn-primary btn-sm" onclick="saveIntentionFromPage()">Save <i class="fa-solid fa-check"></i></button></div>
+    </div>
+    <div class="section-heading" style="margin-top:8px"><div class="section-title">Past Entries</div></div>
+    <div class="intentions-history" id="intentions-history"></div>
+  `;
+  const hist = el.querySelector('#intentions-history');
+  const past = state.intentions.filter(i => i.date !== todayKey).slice(0,30);
+  if (!past.length) {
+    hist.innerHTML = `<div style="color:var(--muted);font-style:italic;font-size:14px">Your past intentions will appear here. Begin today.</div>`;
+  } else {
+    past.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'intention-history-item';
+      div.innerHTML = `<div class="intention-history-date">${formatDate(item.date)}</div>
+        <div class="intention-history-content">
+          ${item.text ? `<strong>Intention</strong><p>${escHtml(item.text)}</p>` : ''}
+          ${item.gratitude ? `<strong style="margin-top:6px;display:block">Gratitude</strong><p>${escHtml(item.gratitude)}</p>` : ''}
+        </div>`;
+      hist.appendChild(div);
+    });
+  }
+}
+
+function saveIntentionFromPage() {
+  const text = document.getElementById('int-text')?.value.trim() || '';
+  const gratitude = document.getElementById('int-gratitude')?.value.trim() || '';
+  saveIntention(text, gratitude);
+  toast('Intention saved ✓');
+  navigateTo('intentions');
+}
+
+// ─── TIMELINE ────────────────────────────────────────────────────────────────
+function renderTimeline(el) {
+  const goalsWithDates = state.goals.filter(g => g.targetDate).sort((a,b) => new Date(a.targetDate)-new Date(b.targetDate));
+  el.innerHTML = `<div class="section-heading"><div class="section-title">Progress Timeline</div></div>`;
+  if (!goalsWithDates.length) {
+    el.innerHTML += `<div class="empty-state"><div class="empty-state-icon"><i class="fa-solid fa-timeline"></i></div><h3>Nothing on the horizon yet</h3><p>Add target dates to your goals to see them here.</p></div>`;
+    return;
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'timeline-wrap';
+  const track = document.createElement('div');
+  track.className = 'timeline-track';
+  const line = document.createElement('div');
+  line.className = 'timeline-line';
+  track.appendChild(line);
+
+  const dates = goalsWithDates.map(g => new Date(g.targetDate));
+  const minDate = new Date(Math.min(...dates, Date.now()));
+  const maxDate = new Date(Math.max(...dates, Date.now()));
+  minDate.setDate(minDate.getDate() - 14);
+  maxDate.setDate(maxDate.getDate() + 14);
+  const totalMs = maxDate - minDate;
+  const trackW = Math.max(600, goalsWithDates.length * 120);
+  track.style.minWidth = trackW + 'px';
+
+  const todayPct = (Date.now() - minDate) / totalMs * 100;
+  const todayEl = document.createElement('div');
+  todayEl.className = 'timeline-today';
+  todayEl.style.left = `calc(${todayPct}% + 24px - ${trackW*todayPct/100*0}px)`;
+  todayEl.style.left = `calc(24px + (${trackW - 48}px * ${todayPct/100}))`;
+  track.appendChild(todayEl);
+
+  goalsWithDates.forEach((g, idx) => {
+    const cat = state.categories.find(c => c.id === g.categoryId);
+    const pct = (new Date(g.targetDate) - minDate) / totalMs;
+    const left = 24 + (trackW - 48) * pct;
+    const isOverdue = new Date(g.targetDate) < new Date() && g.status !== 'done';
+    const item = document.createElement('div');
+    item.className = 'timeline-item';
+    item.style.cssText = `left:${left}px;top:50px`;
+    const dotColor = cat ? cat.color : 'var(--accent)';
+    item.innerHTML = `
+      <div class="timeline-dot ${isOverdue?'overdue':g.status==='done'?'done':''}" style="background:${dotColor}" title="${g.title}" onclick="openDrawer('${g.id}')"></div>
+      <div class="timeline-item-label" style="font-size:10px;max-width:80px;text-align:center;line-height:1.3;margin-top:2px">${escHtml(g.title.length>20?g.title.slice(0,20)+'…':g.title)}</div>
+      <div class="timeline-date-label">${formatDate(g.targetDate)}</div>
+    `;
+    track.appendChild(item);
+  });
+
+  wrap.appendChild(track);
+  el.appendChild(wrap);
+  el.innerHTML += `<div style="margin-top:20px;display:flex;gap:16px;flex-wrap:wrap">
+    <span style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:var(--accent);border-radius:50%;display:inline-block"></span>Upcoming</span>
+    <span style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:var(--red-soft);border-radius:50%;display:inline-block"></span>Overdue</span>
+    <span style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:var(--green-soft);border-radius:50%;display:inline-block"></span>Done</span>
+  </div>`;
+}
+
+// ─── FILES ───────────────────────────────────────────────────────────────────
+function renderFiles(el) {
+  let filterCat = 'all';
+  function getFiles() {
+    return state.goals.flatMap(g => (g.files||[]).map(f => ({...f, goalTitle:g.title, goalId:g.id, categoryId:g.categoryId})));
+  }
+  function rebuild() {
+    const grid = el.querySelector('#files-grid');
+    grid.innerHTML = '';
+    let files = getFiles();
+    if (filterCat !== 'all') files = files.filter(f => f.categoryId === filterCat);
+    if (!files.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon"><i class="fa-solid fa-folder-open"></i></div><h3>No files yet</h3><p>Attach files to your goals and they'll appear here.</p></div>`;
+      return;
+    }
+    files.forEach(f => {
+      const card = document.createElement('div');
+      card.className = 'file-card';
+      card.innerHTML = `
+        <div class="file-card-icon"><i class="fa-solid ${fileIcon(f.name)}"></i></div>
+        <div class="file-card-name">${escHtml(f.name)}</div>
+        <div class="file-card-meta">${formatBytes(f.size)}</div>
+        <div class="file-card-goal"><i class="fa-solid fa-bullseye" style="font-size:10px"></i> ${escHtml(f.goalTitle)}</div>
+        ${f.data ? `<a href="${f.data}" download="${f.name}" class="btn btn-ghost btn-sm" style="margin-top:4px"><i class="fa-solid fa-download"></i> Download</a>` : ''}
+      `;
+      grid.appendChild(card);
+    });
+  }
+  el.innerHTML = `
+    <div class="section-heading"><div class="section-title">Files</div></div>
+    <div class="filter-row">
+      <div class="filter-chip active" data-cat="all">All</div>
+      ${state.categories.map(c=>`<div class="filter-chip" data-cat="${c.id}">${c.name}</div>`).join('')}
+    </div>
+    <div class="files-grid" id="files-grid"></div>
+  `;
+  el.querySelectorAll('[data-cat]').forEach(chip => {
+    chip.onclick = () => { filterCat = chip.dataset.cat; el.querySelectorAll('[data-cat]').forEach(c=>c.classList.toggle('active',c.dataset.cat===filterCat)); rebuild(); };
+  });
+  rebuild();
+}
+
+// ─── CATEGORIES ──────────────────────────────────────────────────────────────
+function renderCategories(el) {
+  el.innerHTML = `
+    <div class="section-heading"><div class="section-title">Categories</div><button class="btn btn-primary" onclick="openCategoryModal()"><i class="fa-solid fa-plus"></i> New Category</button></div>
+    <div class="categories-grid" id="cat-grid"></div>
+  `;
+  rebuildCatGrid(el.querySelector('#cat-grid'));
+}
+
+function rebuildCatGrid(grid) {
+  grid.innerHTML = '';
+  if (!state.categories.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon"><i class="fa-solid fa-tag"></i></div><h3>No categories yet</h3><p>Create one to organise your goals.</p></div>`;
+    return;
+  }
+  state.categories.forEach(cat => {
+    const count = state.goals.filter(g => g.categoryId === cat.id).length;
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.innerHTML = `
+      <div class="category-icon-badge" style="background:${cat.color}22;color:${cat.color}"><i class="fa-solid ${cat.icon}"></i></div>
+      <div>
+        <div class="category-name">${escHtml(cat.name)}</div>
+        <div class="category-count">${count} goal${count!==1?'s':''}</div>
+      </div>
+      <div class="category-actions">
+        <button class="category-action-btn" title="Edit" onclick="openCategoryModal('${cat.id}')"><i class="fa-solid fa-pen"></i></button>
+        <button class="category-action-btn" title="Delete" onclick="confirmDeleteCategory('${cat.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openCategoryModal(catId) {
+  const existing = catId ? state.categories.find(c => c.id === catId) : null;
+  let selectedIcon = existing ? existing.icon : 'fa-star';
+  let selectedColor = existing ? existing.color : COLOR_OPTIONS[0];
+
+  document.getElementById('modal-title').textContent = existing ? 'Edit Category' : 'New Category';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group" id="fg-cat-name"><label>Name *</label><input type="text" id="cat-name" value="${existing ? escAttr(existing.name) : ''}" placeholder="Category name..." /></div>
+    <div class="form-group">
+      <label>Icon</label>
+      <div class="icon-picker" id="icon-picker">
+        ${ICON_OPTIONS.map(ic=>`<div class="icon-option ${ic===selectedIcon?'selected':''}" data-icon="${ic}" onclick="selectCatIcon(this,'${ic}')"><i class="fa-solid ${ic}"></i></div>`).join('')}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Color</label>
+      <div class="color-picker-row" id="color-picker">
+        ${COLOR_OPTIONS.map(c=>`<div class="color-option ${c===selectedColor?'selected':''}" style="background:${c}" data-color="${c}" onclick="selectCatColor(this,'${c}')"></div>`).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveCategoryFromModal(${catId?`'${catId}'`:null})">${existing?'Save Changes':'Create'}</button>
+  `;
+  window.__catIcon = selectedIcon;
+  window.__catColor = selectedColor;
+  openModal();
+}
+
+function selectCatIcon(el, icon) {
+  document.querySelectorAll('.icon-option').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  window.__catIcon = icon;
+}
+
+function selectCatColor(el, color) {
+  document.querySelectorAll('.color-option').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  window.__catColor = color;
+}
+
+function saveCategoryFromModal(catId) {
+  const nameEl = document.getElementById('cat-name');
+  const name = nameEl.value.trim();
+  if (!name) { document.getElementById('fg-cat-name').classList.add('error'); nameEl.focus(); return; }
+  if (catId) {
+    const cat = state.categories.find(c=>c.id===catId);
+    if (cat) { cat.name = name; cat.icon = window.__catIcon; cat.color = window.__catColor; }
+    toast('Category updated ✓');
+  } else {
+    state.categories.push({ id: 'cat-'+Date.now(), name, icon: window.__catIcon, color: window.__catColor });
+    toast('Category created ✓');
+  }
+  save();
+  closeModal();
+  navigateTo('categories');
+}
+
+function confirmDeleteCategory(catId) {
+  const cat = state.categories.find(c=>c.id===catId);
+  const count = state.goals.filter(g=>g.categoryId===catId).length;
+  openConfirm(`Delete "${cat?.name}"?`, `${count} goal${count!==1?'s':''} will have no category.`, () => {
+    state.categories = state.categories.filter(c=>c.id!==catId);
+    state.goals.forEach(g=>{ if(g.categoryId===catId) g.categoryId=''; });
+    save();
+    toast('Category deleted');
+    navigateTo('categories');
+  });
+}
+
+// ─── MOOD ────────────────────────────────────────────────────────────────────
+function renderMoodIcons() {
+  const todayKey = todayDateKey();
+  const todayMood = state.moods.find(m => m.date === todayKey);
+  document.querySelectorAll('.mood-icon').forEach(btn => {
+    btn.classList.toggle('selected', todayMood && todayMood.mood === parseInt(btn.dataset.mood));
+  });
+}
+
+function renderTodayMood() { renderMoodIcons(); }
+
+function setMood(val) {
+  const key = todayDateKey();
+  const existing = state.moods.findIndex(m => m.date === key);
+  if (existing >= 0) state.moods[existing].mood = val;
+  else state.moods.unshift({ date: key, mood: val });
+  save();
+  renderMoodIcons();
+  const labels = {1:'Rest today 💙',2:'It\'s okay to feel low.',3:'A steady day.',4:'Looking good!',5:'You\'re thriving ✨'};
+  toast(labels[val] || 'Mood saved');
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function openSearch() {
+  document.getElementById('search-overlay').classList.add('open');
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-results').innerHTML = '';
+  setTimeout(() => document.getElementById('search-input').focus(), 50);
+}
+
+function closeSearch(e) {
+  if (!e || e.target === document.getElementById('search-overlay')) {
+    document.getElementById('search-overlay').classList.remove('open');
+  }
+}
+
+function doSearch(query) {
+  const q = query.trim().toLowerCase();
+  const container = document.getElementById('search-results');
+  if (!q) { container.innerHTML = ''; return; }
+  const results = state.goals.filter(g =>
+    g.title.toLowerCase().includes(q) ||
+    (g.intention||'').toLowerCase().includes(q) ||
+    (g.plan||'').toLowerCase().includes(q)
+  );
+  if (!results.length) {
+    container.innerHTML = `<div class="search-empty">No results for "${escHtml(query)}"</div>`;
+    return;
+  }
+  container.innerHTML = results.slice(0,10).map(g => {
+    const cat = state.categories.find(c=>c.id===g.categoryId);
+    const snippet = highlight(g.intention||g.plan||'', q);
+    return `<div class="search-result-item" onclick="searchGoTo('${g.id}')">
+      <div class="search-result-title">${highlight(g.title, q)}</div>
+      <div class="search-result-meta">${cat?cat.name:''} · ${g.status}</div>
+      ${snippet ? `<div class="search-result-snippet">${snippet}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function highlight(text, q) {
+  if (!text || !q) return escHtml(text);
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return escHtml(text).replace(re, '<mark>$1</mark>');
+}
+
+function searchGoTo(goalId) {
+  document.getElementById('search-overlay').classList.remove('open');
+  navigateTo('goals');
+  setTimeout(() => openDrawer(goalId), 100);
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal() { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+// ─── CONFIRM ─────────────────────────────────────────────────────────────────
+function openConfirm(title, message, callback) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  pendingConfirmCallback = callback;
+  document.getElementById('confirm-ok-btn').onclick = () => { if(pendingConfirmCallback) pendingConfirmCallback(); closeConfirm(); };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); pendingConfirmCallback = null; }
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, 2000);
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function escHtml(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escAttr(str) { return String(str||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  try { return new Date(dateStr+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); } catch(e){ return dateStr; }
+}
+function formatBytes(bytes) {
+  if (!bytes) return ''; if (bytes < 1024) return bytes+'B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1)+'KB';
+  return (bytes/1048576).toFixed(1)+'MB';
+}
+function fileIcon(name) {
+  const ext = (name||'').split('.').pop().toLowerCase();
+  if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) return 'fa-image';
+  if (['pdf'].includes(ext)) return 'fa-file-pdf';
+  if (['doc','docx'].includes(ext)) return 'fa-file-word';
+  if (['xls','xlsx','csv'].includes(ext)) return 'fa-file-excel';
+  if (['mp4','mov','avi'].includes(ext)) return 'fa-file-video';
+  if (['mp3','wav'].includes(ext)) return 'fa-file-audio';
+  if (['zip','rar','gz'].includes(ext)) return 'fa-file-zipper';
+  return 'fa-file';
+}
+</script>
+</body>
+</html>
